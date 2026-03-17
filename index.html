@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Klasemen FF Tournament</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #8B2500;
+    --red-dark: #6B2000;
+    --gold: #FFD700;
+    --bg: #1a1a2e;
+    --card: #1e1e1e;
+    --row1: #2d2d2d;
+    --row2: #252525;
+    --border: #1e1e1e;
+  }
+
+  html, body {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* ══════════════════════════════
+     TOP ACTION BAR (mobile-first)
+  ══════════════════════════════ */
+  .action-bar {
+    width: 100%;
+    max-width: 1000px;
+    background: #111827;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid #2a2a3e;
+  }
+
+  .action-bar-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #555;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0 2px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ── AUTO-SAVE INDICATOR ── */
+  .autosave-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: #374151;
+    transition: color .3s;
+  }
+
+  .autosave-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #374151;
+    transition: background .3s, box-shadow .3s;
+    flex-shrink: 0;
+  }
+
+  .autosave-badge.saving .autosave-dot {
+    background: #f59e0b;
+    box-shadow: 0 0 6px #f59e0b88;
+  }
+
+  .autosave-badge.saved .autosave-dot {
+    background: #22c55e;
+    box-shadow: 0 0 6px #22c55e88;
+  }
+
+  .autosave-badge.saving { color: #f59e0b; }
+  .autosave-badge.saved  { color: #22c55e; }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .btn-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 7px;
+  }
+
+  .btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    padding: 11px 8px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all .15s;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    line-height: 1;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .btn-add     { background: #1a6b3a; color: #4ade80; border: 1px solid #22c55e44; }
+  .btn-match   { background: #1a3a6b; color: #60a5fa; border: 1px solid #3b82f644; }
+  .btn-img     { background: #6b3a1a; color: #fb923c; border: 1px solid #f9731644; }
+  .btn-file    { background: #3a1a6b; color: #c084fc; border: 1px solid #a855f744; }
+  .btn-upload  { background: #1a4a4a; color: #34d399; border: 1px solid #10b98144; }
+  .btn-clear   { background: #6b1a1a; color: #f87171; border: 1px solid #ef444444; }
+  .btn:active  { filter: brightness(1.25); transform: scale(0.97); }
+
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* hidden file input */
+  #file-upload-input { display: none; }
+
+  /* ══════════════════════════════
+     MAIN CARD
+  ══════════════════════════════ */
+  #klasemen-wrap {
+    width: 100%;
+    max-width: 1000px;
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,.6);
+  }
+
+  /* ── TITLE ── */
+  .title-bar {
+    background: var(--red);
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .title-bar h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(18px, 5vw, 28px);
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  .title-bar h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(14px, 4vw, 22px);
+    font-weight: 600;
+    color: #FFF;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .editable {
+    cursor: pointer;
+    border-bottom: 2px dashed transparent;
+    transition: border-color .2s;
+    outline: none;
+    display: inline-block;
+    min-width: 40px;
+  }
+  .editable:hover, .editable:focus { border-color: rgba(255,215,0,.6); }
+
+  /* ── MATCH TABS ── */
+  .match-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px 0;
+    flex-wrap: wrap;
+  }
+
+  .match-tab {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 4px 4px 0 0;
+    border: 2px solid #444;
+    border-bottom: none;
+    background: #333;
+    color: #aaa;
+    letter-spacing: .5px;
+  }
+
+  .match-tab.active { background: var(--red); color: var(--gold); border-color: var(--red); }
+
+  /* ── TABLE WRAPPER ── */
+  .table-wrap {
+    padding: 0 10px 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Scroll hint */
+  .scroll-hint {
+    display: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    color: #555;
+    text-align: center;
+    padding: 6px 0 0;
+    letter-spacing: .5px;
+  }
+
+  @media (max-width: 600px) {
+    .scroll-hint { display: block; }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    min-width: 600px;
+  }
+
+  .th-main, .th-sub {
+    background: var(--red-dark);
+    color: var(--gold);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    text-align: center;
+    padding: 5px 6px;
+    border: 2px solid var(--border);
+    font-size: 12px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+
+  .th-team {
+    background: var(--red-dark);
+    color: var(--gold);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    text-align: center;
+    padding: 5px 6px;
+    border: 2px solid var(--border);
+    font-size: 12px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .td {
+    text-align: center;
+    padding: 5px 6px;
+    border: 2px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .td-team {
+    text-align: left;
+    padding: 5px 10px;
+    border: 2px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .td-poin  { font-weight: 800; color: var(--gold); }
+  .td-total { background: #3a2a00; color: var(--gold); font-weight: 800; font-size: 14px; }
+  .td-rank  { background: #3a0000; color: #FF6B6B; font-weight: 800; font-size: 14px; }
+
+  tr.row-odd  td { background: var(--row1); }
+  tr.row-even td { background: var(--row2); }
+
+  /* Edit team button */
+  .btn-edit-team {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--gold);
+    font-size: 12px;
+    padding: 2px 5px;
+    margin-left: 4px;
+    opacity: 0.5;
+    transition: opacity .15s;
+    vertical-align: middle;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-edit-team:hover, .btn-edit-team:active { opacity: 1; }
+
+  /* ── AWARDS ── */
+  .awards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 6px;
+    padding: 0 10px 14px;
+    margin-top: 4px;
+  }
+
+  .award-card {
+    border-radius: 6px;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .award-juara1   { background: #8B2500; }
+  .award-juara2   { background: #6B5E00; }
+  .award-juara3   { background: #1a4a1a; }
+  .award-mostkill { background: #2a0a0a; border: 2px solid #8B0000; }
+
+  .award-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .award-name {
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+    flex: 1;
+    text-align: center;
+  }
+
+  .award-pts {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  /* ══════════════════════════════
+     MODAL
+  ══════════════════════════════ */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.8);
+    z-index: 999;
+    align-items: flex-end;   /* bottom sheet on mobile */
+    justify-content: center;
+  }
+
+  @media (min-width: 600px) {
+    .modal-overlay { align-items: center; }
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #1a1a2e;
+    border: 2px solid var(--red);
+    border-radius: 16px 16px 0 0;
+    padding: 20px 18px 28px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    animation: slideUp .25s ease;
+  }
+
+  @media (min-width: 600px) {
+    .modal { border-radius: 12px; padding: 22px; }
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: #444;
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+
+  @media (min-width: 600px) { .modal-handle { display: none; } }
+
+  .modal h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .form-group { margin-bottom: 12px; }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    background: #111827;
+    border: 1.5px solid #2a2a3e;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    -webkit-appearance: none;
+    transition: border-color .15s;
+  }
+
+  .form-group input:focus, .form-group select:focus { border-color: var(--red); }
+
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .btn-ok     { background: #1a6b3a; color: #4ade80; border: 1px solid #22c55e44; flex: 1; font-size: 14px; padding: 13px; }
+  .btn-cancel { background: #2a2a3a; color: #888; border: 1px solid #33333344; flex: 1; font-size: 14px; padding: 13px; }
+
+  /* ══════════════════════════════
+     TOAST
+  ══════════════════════════════ */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1a6b3a;
+    color: #4ade80;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: .5px;
+    padding: 12px 20px;
+    border-radius: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.5);
+    opacity: 0;
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 9999;
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.error { background: #6b1a1a; color: #f87171; }
+
+  /* ══════════════════════════════
+     SAVE MENU MODAL
+  ══════════════════════════════ */
+  .save-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .save-option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1.5px solid #2a2a3e;
+    background: #111827;
+    color: #fff;
+    cursor: pointer;
+    transition: all .15s;
+    -webkit-tap-highlight-color: transparent;
+    text-align: left;
+  }
+
+  .save-option-btn:active { filter: brightness(1.2); }
+
+  .save-option-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .save-option-icon.img { background: #6b3a1a; }
+  .save-option-icon.file { background: #3a1a6b; }
+
+  .save-option-text strong {
+    display: block;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .save-option-text small {
+    font-size: 11px;
+    color: #666;
+    font-weight: 400;
+  }
+
+  /* ══════════════════════════════
+     RESPONSIVE TWEAKS
+  ══════════════════════════════ */
+  @media (max-width: 400px) {
+    body { padding: 8px; gap: 10px; }
+    .btn { font-size: 11px; padding: 10px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     ACTION BAR
+══════════════════════════════ -->
+<div class="action-bar">
+  <div class="action-bar-title">
+    <span>⚡ FF Tournament Manager</span>
+    <span class="autosave-badge" id="autosave-badge">
+      <span class="autosave-dot"></span>
+      <span id="autosave-text">BELUM ADA DATA</span>
+    </span>
+  </div>
+
+  <div class="btn-grid">
+    <button class="btn btn-add" onclick="openAddTeam()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Tambah Tim
+    </button>
+    <button class="btn btn-match" onclick="openAddMatch()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Input Match
+    </button>
+  </div>
+
+  <div class="btn-grid-3">
+    <button class="btn btn-img" onclick="saveImage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      Simpan PNG
+    </button>
+    <button class="btn btn-file" onclick="saveFile()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Simpan File
+    </button>
+    <button class="btn btn-upload" onclick="triggerUpload()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Buka File
+    </button>
+  </div>
+
+  <div class="btn-grid">
+    <button class="btn btn-clear" onclick="confirmClear()" style="grid-column: span 2;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      Reset Semua Data
+    </button>
+  </div>
+</div>
+
+<!-- hidden file input -->
+<input type="file" id="file-upload-input" accept=".ffkls" onchange="loadFile(event)">
+
+<!-- ══════════════════════════════
+     KLASEMEN CARD
+══════════════════════════════ -->
+<div id="klasemen-wrap">
+  <div class="title-bar">
+    <h1 contenteditable="true" class="editable" id="title1" spellcheck="false">FAST TOURNAMENT BY</h1>
+    <h2 contenteditable="true" class="editable" id="title2" spellcheck="false">FREE FIRE</h2>
+  </div>
+
+  <div class="match-tabs" id="match-tabs"></div>
+
+  <div class="scroll-hint">← Geser untuk lihat semua kolom →</div>
+  <div class="table-wrap">
+    <table id="klasemen-table">
+      <thead id="table-head"></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <div class="awards" id="awards-section"></div>
+</div>
+
+<!-- ══════════════════════════════
+     MODALS
+══════════════════════════════ -->
+
+<!-- ADD TEAM -->
+<div class="modal-overlay" id="modal-team">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>+ Tambah Tim</h3>
+    <div class="form-group">
+      <label>Nama Tim</label>
+      <input type="text" id="inp-team-name" placeholder="Contoh: MAXX | FOXS" autocomplete="off">
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ok" onclick="addTeam()">Tambah</button>
+      <button class="btn btn-cancel" onclick="closeModal('modal-team')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MATCH -->
+<div class="modal-overlay" id="modal-match">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Input Hasil Match</h3>
+    <div class="form-group">
+      <label>Match</label>
+      <select id="inp-match-sel"></select>
+    </div>
+    <div class="form-group">
+      <label>Tim</label>
+      <select id="inp-match-team"></select>
+    </div>
+    <div class="form-group">
+      <label>Placement (P)</label>
+      <input type="number" id="inp-p" min="1" max="50" placeholder="1–50" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Kill (K)</label>
+      <input type="number" id="inp-k" min="0" max="99" placeholder="0–99" inputmode="numeric">
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ok" onclick="saveMatchResult()">Simpan</button>
+      <button class="btn btn-cancel" onclick="closeModal('modal-match')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME TEAM -->
+<div class="modal-overlay" id="modal-rename">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>✏️ Ubah Nama Tim</h3>
+    <div class="form-group">
+      <label>Nama Tim Baru</label>
+      <input type="text" id="inp-rename" placeholder="Masukkan nama baru..." autocomplete="off">
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ok" onclick="saveRename()">Simpan</button>
+      <button class="btn btn-cancel" onclick="closeModal('modal-rename')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA MODEL
+════════════════════════════════════════════ */
+const PLACEMENT_PTS = { 1:12, 2:9, 3:8, 4:7, 5:6, 6:5, 7:4, 8:3, 9:2, 10:1 };
+
+function getPlacementPts(p) { return PLACEMENT_PTS[p] || 0; }
+function calcPoin(p, k) { return getPlacementPts(Number(p)) + Number(k); }
+
+let state = { matches: 1, teams: [] };
+
+/* ════════════════════════════════════════════
+   COMPUTE & RENDER
+════════════════════════════════════════════ */
+function computeRows() {
+  return state.teams.map(team => {
+    let totalPts = 0, totalKills = 0;
+    const matchData = [];
+    for (let m = 0; m < state.matches; m++) {
+      const r = team.results[m] || { p: 0, k: 0 };
+      const poin = calcPoin(r.p, r.k);
+      matchData.push({ p: r.p, k: r.k, poin });
+      totalPts += poin;
+      totalKills += Number(r.k);
+    }
+    return { name: team.name, matchData, totalPts, totalKills };
+  }).sort((a, b) => {
+    if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
+    return b.totalKills - a.totalKills;
+  });
+}
+
+function render() {
+  renderMatchTabs();
+  renderTable();
+  renderAwards();
+}
+
+function renderMatchTabs() {
+  const el = document.getElementById('match-tabs');
+  let html = '';
+  for (let m = 1; m <= state.matches; m++) {
+    html += `<div class="match-tab active">Match ${m}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderTable() {
+  const rows = computeRows();
+  const head = document.getElementById('table-head');
+  const body = document.getElementById('table-body');
+
+  let hTop = `<tr><th class="th-team" rowspan="2">NAMA TEAM</th>`;
+  for (let m = 1; m <= state.matches; m++) {
+    hTop += `<th class="th-main" colspan="3">M${m}</th>`;
+  }
+  hTop += `<th class="th-main" rowspan="2">TOTAL</th><th class="th-main" rowspan="2">RANK</th></tr>`;
+
+  let hSub = '<tr>';
+  for (let m = 0; m < state.matches; m++) {
+    hSub += `<th class="th-sub">P</th><th class="th-sub">K</th><th class="th-sub">PTS</th>`;
+  }
+  hSub += '</tr>';
+  head.innerHTML = hTop + hSub;
+
+  let bHtml = '';
+  rows.forEach((row, i) => {
+    const cls = i % 2 === 0 ? 'row-odd' : 'row-even';
+    const origIdx = state.teams.findIndex(t => t.name === row.name);
+    bHtml += `<tr class="${cls}">
+      <td class="td td-team">${row.name}<button class="btn-edit-team" onclick="openRenameTeam(${origIdx})">✏️</button></td>`;
+    row.matchData.forEach(md => {
+      bHtml += `<td class="td">${md.p}</td><td class="td">${md.k}</td><td class="td td-poin">${md.poin}</td>`;
+    });
+    bHtml += `<td class="td td-total">${row.totalPts}</td><td class="td td-rank">${i + 1}</td></tr>`;
+  });
+  body.innerHTML = bHtml;
+}
+
+function renderAwards() {
+  const rows = computeRows();
+  const el = document.getElementById('awards-section');
+  if (rows.length === 0) { el.innerHTML = ''; return; }
+
+  const j1 = rows[0], j2 = rows[1] || null, j3 = rows[2] || null;
+  let mkTeam = rows[0], mkKills = rows[0].totalKills;
+  rows.forEach(r => { if (r.totalKills > mkKills) { mkKills = r.totalKills; mkTeam = r; } });
+
+  let html = `<div class="award-card award-juara1"><span class="award-label">🥇 Juara 1</span><span class="award-name">${j1.name}</span><span class="award-pts">${j1.totalPts}</span></div>`;
+  if (j2) html += `<div class="award-card award-juara2"><span class="award-label">🥈 Juara 2</span><span class="award-name">${j2.name}</span><span class="award-pts">${j2.totalPts}</span></div>`;
+  if (j3) html += `<div class="award-card award-juara3"><span class="award-label">🥉 Juara 3</span><span class="award-name">${j3.name}</span><span class="award-pts">${j3.totalPts}</span></div>`;
+  html += `<div class="award-card award-mostkill"><span class="award-label">💀 Most Kill</span><span class="award-name">${mkTeam.name}</span><span class="award-pts">${mkKills} Kill</span></div>`;
+  el.innerHTML = html;
+}
+
+/* ════════════════════════════════════════════
+   MODAL HELPERS
+════════════════════════════════════════════ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+/* ════════════════════════════════════════════
+   ADD TEAM
+════════════════════════════════════════════ */
+function openAddTeam() {
+  document.getElementById('inp-team-name').value = '';
+  openModal('modal-team');
+  setTimeout(() => document.getElementById('inp-team-name').focus(), 150);
+}
+
+function addTeam() {
+  const name = document.getElementById('inp-team-name').value.trim();
+  if (!name) { showToast('Nama tim tidak boleh kosong!', 'error'); return; }
+  state.teams.push({ name, results: [] });
+  closeModal('modal-team');
+  render();
+  showToast('Tim berhasil ditambahkan! ✅');
+}
+
+document.getElementById('inp-team-name').addEventListener('keydown', e => { if (e.key === 'Enter') addTeam(); });
+
+/* ════════════════════════════════════════════
+   ADD MATCH
+════════════════════════════════════════════ */
+function openAddMatch() {
+  if (state.teams.length === 0) { showToast('Tambah tim dulu!', 'error'); return; }
+
+  const mSel = document.getElementById('inp-match-sel');
+  mSel.innerHTML = '';
+  for (let m = 1; m <= state.matches; m++) {
+    const opt = document.createElement('option');
+    opt.value = m - 1;
+    opt.textContent = `Match ${m}`;
+    mSel.appendChild(opt);
+  }
+  const newOpt = document.createElement('option');
+  newOpt.value = 'new';
+  newOpt.textContent = `+ Match ${state.matches + 1} (Baru)`;
+  mSel.appendChild(newOpt);
+
+  const tSel = document.getElementById('inp-match-team');
+  tSel.innerHTML = '';
+  state.teams.forEach((t, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = t.name;
+    tSel.appendChild(opt);
+  });
+
+  document.getElementById('inp-p').value = '';
+  document.getElementById('inp-k').value = '';
+  openModal('modal-match');
+}
+
+function saveMatchResult() {
+  const matchSelVal = document.getElementById('inp-match-sel').value;
+  const teamIdx = parseInt(document.getElementById('inp-match-team').value);
+  const p = parseInt(document.getElementById('inp-p').value) || 0;
+  const k = parseInt(document.getElementById('inp-k').value) || 0;
+
+  let matchIdx;
+  if (matchSelVal === 'new') { state.matches++; matchIdx = state.matches - 1; }
+  else matchIdx = parseInt(matchSelVal);
+
+  state.teams[teamIdx].results[matchIdx] = { p, k };
+  closeModal('modal-match');
+  render();
+  showToast('Hasil match disimpan! ✅');
+}
+
+/* ════════════════════════════════════════════
+   RENAME TEAM
+════════════════════════════════════════════ */
+let _renameIdx = -1;
+
+function openRenameTeam(idx) {
+  _renameIdx = idx;
+  const inp = document.getElementById('inp-rename');
+  inp.value = state.teams[idx].name;
+  openModal('modal-rename');
+  setTimeout(() => { inp.focus(); inp.select(); }, 150);
+}
+
+function saveRename() {
+  const newName = document.getElementById('inp-rename').value.trim();
+  if (!newName) { showToast('Nama tidak boleh kosong!', 'error'); return; }
+  if (_renameIdx < 0 || _renameIdx >= state.teams.length) return;
+  state.teams[_renameIdx].name = newName;
+  closeModal('modal-rename');
+  render();
+  showToast('Nama tim diubah! ✅');
+}
+
+document.getElementById('inp-rename').addEventListener('keydown', e => { if (e.key === 'Enter') saveRename(); });
+
+/* ════════════════════════════════════════════
+   SAVE IMAGE (PNG via html2canvas)
+════════════════════════════════════════════ */
+function saveImage() {
+  const el = document.getElementById('klasemen-wrap');
+  showToast('Memproses gambar...');
+
+  // Hide UI-only elements
+  const editBtns = el.querySelectorAll('.btn-edit-team');
+  editBtns.forEach(b => b.style.display = 'none');
+  const origShadow = el.style.boxShadow;
+  el.style.boxShadow = 'none';
+
+  html2canvas(el, {
+    backgroundColor: '#1e1e1e',
+    scale: 2,
+    useCORS: false,
+    logging: false,
+    allowTaint: true,
+    foreignObjectRendering: false,
+    imageTimeout: 0
+  }).then(canvas => {
+    el.style.boxShadow = origShadow;
+    editBtns.forEach(b => b.style.display = '');
+
+    const titleEl = document.getElementById('title1');
+    const title = (titleEl ? titleEl.textContent : 'klasemen').replace(/\s+/g, '_').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const filename = `klasemen_${title || 'ff'}.png`;
+
+    // Mobile-friendly download
+    const dataURL = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = dataURL;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Gambar PNG disimpan! 🎉');
+  }).catch(err => {
+    el.style.boxShadow = origShadow;
+    editBtns.forEach(b => b.style.display = '');
+    console.error('html2canvas error:', err);
+    showToast('Gagal simpan gambar. Coba via browser Chrome.', 'error');
+  });
+}
+
+/* ════════════════════════════════════════════
+   SAVE FILE (.ffkls — JSON)
+════════════════════════════════════════════ */
+function saveFile() {
+  const title1 = document.getElementById('title1').textContent.trim();
+  const title2 = document.getElementById('title2').textContent.trim();
+
+  const payload = {
+    version: 1,
+    savedAt: new Date().toISOString(),
+    title1,
+    title2,
+    state: JSON.parse(JSON.stringify(state))
+  };
+
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
+  const safeName = title1.replace(/\s+/g, '_').toLowerCase().replace(/[^a-z0-9_]/g, '') || 'klasemen';
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${safeName}.ffkls`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  showToast('File .ffkls tersimpan! 💾');
+}
+
+/* ════════════════════════════════════════════
+   LOAD FILE (.ffkls)
+════════════════════════════════════════════ */
+function triggerUpload() {
+  document.getElementById('file-upload-input').value = '';
+  document.getElementById('file-upload-input').click();
+}
+
+function loadFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.name.endsWith('.ffkls') && !file.name.endsWith('.json')) {
+    showToast('File tidak valid! Harus .ffkls', 'error');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const payload = JSON.parse(e.target.result);
+
+      if (!payload.state || !Array.isArray(payload.state.teams)) {
+        showToast('Format file tidak dikenali!', 'error');
+        return;
+      }
+
+      // Restore state
+      state = payload.state;
+
+      // Restore titles
+      if (payload.title1) document.getElementById('title1').textContent = payload.title1;
+      if (payload.title2) document.getElementById('title2').textContent = payload.title2;
+
+      render();
+      showToast(`File berhasil dimuat! (${state.teams.length} tim) ✅`);
+    } catch (err) {
+      console.error('Load error:', err);
+      showToast('Gagal membaca file!', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ════════════════════════════════════════════
+   LOCALSTORAGE — AUTO SAVE & LOAD
+════════════════════════════════════════════ */
+const LS_KEY = 'ff_klasemen_data';
+let _saveTimer = null;
+
+// Dipanggil setiap kali data berubah
+function autoSave() {
+  const badge = document.getElementById('autosave-badge');
+  const text  = document.getElementById('autosave-text');
+
+  badge.className = 'autosave-badge saving';
+  text.textContent = 'MENYIMPAN...';
+
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    try {
+      const payload = {
+        version: 2,
+        savedAt: new Date().toISOString(),
+        title1: document.getElementById('title1').textContent.trim(),
+        title2: document.getElementById('title2').textContent.trim(),
+        state: JSON.parse(JSON.stringify(state))
+      };
+      localStorage.setItem(LS_KEY, JSON.stringify(payload));
+
+      badge.className = 'autosave-badge saved';
+      const now = new Date();
+      text.textContent = `TERSIMPAN ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+
+      // Kembali ke idle setelah 4 detik
+      setTimeout(() => {
+        if (badge.className.includes('saved')) {
+          badge.className = 'autosave-badge saved';
+        }
+      }, 4000);
+
+    } catch(e) {
+      console.error('AutoSave gagal:', e);
+      badge.className = 'autosave-badge';
+      text.textContent = 'GAGAL SIMPAN';
+    }
+  }, 600); // debounce 600ms
+}
+
+// Load data dari localStorage saat pertama buka
+function autoLoad() {
+  const badge = document.getElementById('autosave-badge');
+  const text  = document.getElementById('autosave-text');
+
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) {
+      badge.className = 'autosave-badge';
+      text.textContent = 'DATA KOSONG';
+      return false;
+    }
+
+    const payload = JSON.parse(raw);
+    if (!payload.state || !Array.isArray(payload.state.teams)) return false;
+
+    state = payload.state;
+    if (payload.title1) document.getElementById('title1').textContent = payload.title1;
+    if (payload.title2) document.getElementById('title2').textContent = payload.title2;
+
+    const saved = new Date(payload.savedAt);
+    badge.className = 'autosave-badge saved';
+    text.textContent = `DIMUAT ${saved.getHours().toString().padStart(2,'0')}:${saved.getMinutes().toString().padStart(2,'0')}`;
+    return true;
+
+  } catch(e) {
+    console.error('AutoLoad gagal:', e);
+    return false;
+  }
+}
+
+// Patch render() agar selalu auto-save setelah render
+const _origRender = render;
+function render() {
+  _origRender();
+  autoSave();
+}
+
+// Patch title editable agar ikut auto-save
+['title1','title2'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => autoSave());
+});
+
+/* ════════════════════════════════════════════
+   RESET (override agar clear localStorage juga)
+════════════════════════════════════════════ */
+function confirmClear() {
+  if (confirm('Reset semua data? Data tersimpan otomatis juga akan dihapus.')) {
+    state = { matches: 1, teams: [] };
+    document.getElementById('title1').textContent = 'FAST TOURNAMENT BY';
+    document.getElementById('title2').textContent = 'FREE FIRE';
+    localStorage.removeItem(LS_KEY);
+
+    const badge = document.getElementById('autosave-badge');
+    const text  = document.getElementById('autosave-text');
+    badge.className = 'autosave-badge';
+    text.textContent = 'DATA KOSONG';
+
+    _origRender(); // render tanpa trigger autosave
+    showToast('Data direset & cache dihapus.');
+  }
+}
+
+/* ════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════ */
+let _toastTimer = null;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type === 'error' ? ' error' : '');
+  void t.offsetWidth;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ════════════════════════════════════════════
+   INIT — Load dulu, baru render
+════════════════════════════════════════════ */
+const loaded = autoLoad();
+_origRender(); // render awal tanpa double-save
+if (loaded) {
+  showToast(`Data turnamen dimuat otomatis ✅`);
+  // Trigger autosave badge update
+  const badge = document.getElementById('autosave-badge');
+  if (badge.className.includes('saved')) {
+    // sudah oke dari autoLoad
+  }
+}
+</script>
+</body>
+</html>
