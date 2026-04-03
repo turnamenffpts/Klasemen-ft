@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -10,166 +10,112 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --red: #3b5bdb;
-    --red-dark: #2f4ac7;
-    --gold: #ffd43b;
-    --bg: #f0f4ff;
-    --card: #ffffff;
-    --row1: #f4f6ff;
-    --row2: #eef1fb;
-    --border: #dde3f5;
+    --blue: #3b5bdb; --blue-dark: #2f4ac7; --gold: #ffd43b;
+    --bg: #f0f4ff; --card: #ffffff; --row1: #f4f6ff; --row2: #eef1fb; --border: #dde3f5;
   }
-
   html, body { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+  body { background: var(--bg); font-family: 'Exo 2', sans-serif; min-height: 100vh; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 
-  body {
-    background: var(--bg);
-    font-family: 'Exo 2', sans-serif;
-    min-height: 100vh; padding: 12px;
-    display: flex; flex-direction: column; align-items: center; gap: 14px;
-  }
+  /* ACTION BAR */
+  .action-bar { width: 100%; max-width: 1000px; background: #fff; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #dde3f5; box-shadow: 0 2px 12px rgba(59,91,219,.08); }
+  .action-bar-title { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; padding: 0 2px 2px; display: flex; align-items: center; justify-content: space-between; }
 
-  /* ── ACTION BAR ── */
-  .action-bar {
-    width: 100%; max-width: 1000px;
-    background: #ffffff; border-radius: 12px;
-    padding: 10px; display: flex; flex-direction: column; gap: 8px;
-    border: 1px solid #dde3f5;
-    box-shadow: 0 2px 12px rgba(59,91,219,.08);
-  }
-
-  .action-bar-title {
-    font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
-    color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; padding: 0 2px 2px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-
-  /* ── AUTOSAVE BADGE ── */
+  /* AUTOSAVE */
   .autosave-badge { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: .5px; color: #cbd5e1; transition: color .3s; }
-  .autosave-dot   { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; transition: background .3s, box-shadow .3s; flex-shrink: 0; }
+  .autosave-dot { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; transition: background .3s, box-shadow .3s; flex-shrink: 0; }
   .autosave-badge.saving { color: #f59e0b; }
   .autosave-badge.saving .autosave-dot { background: #f59e0b; box-shadow: 0 0 6px #f59e0b88; }
-  .autosave-badge.saved  { color: #10b981; }
-  .autosave-badge.saved  .autosave-dot { background: #10b981; box-shadow: 0 0 6px #10b98188; }
+  .autosave-badge.saved { color: #10b981; }
+  .autosave-badge.saved .autosave-dot { background: #10b981; box-shadow: 0 0 6px #10b98188; }
 
-  /* ── BUTTONS ── */
-  .btn-grid   { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  /* BUTTONS */
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
-
-  .btn {
-    font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700;
-    letter-spacing: .8px; padding: 11px 8px; border-radius: 8px; border: none;
-    cursor: pointer; transition: all .15s; text-transform: uppercase;
-    display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  }
-  .btn svg    { width: 14px; height: 14px; flex-shrink: 0; }
-  .btn:active { filter: brightness(1.25); transform: scale(0.97); }
-
+  .btn { font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .8px; padding: 11px 8px; border-radius: 8px; border: none; cursor: pointer; transition: all .15s; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn:active { filter: brightness(1.15); transform: scale(0.97); }
   .btn-add    { background: #e8fdf2; color: #059669; border: 1px solid #a7f3d0; }
   .btn-match  { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
   .btn-img    { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
   .btn-file   { background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }
   .btn-upload { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
   .btn-clear  { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; }
+  .btn-ai     { background: linear-gradient(135deg,#667eea,#764ba2); color: #fff; border: none; box-shadow: 0 2px 12px rgba(102,126,234,.35); width: 100%; }
 
-  #file-upload-input { display: none; }
-
-  /* ── KLASEMEN CARD ── */
-  #klasemen-wrap {
-    width: 100%; max-width: 1000px;
-    background: var(--card); border-radius: 12px;
-    overflow: hidden; box-shadow: 0 4px 24px rgba(59,91,219,.12);
-  }
-
-  .title-bar { background: var(--red); padding: 14px 16px; text-align: center; }
+  /* KLASEMEN CARD */
+  #klasemen-wrap { width: 100%; max-width: 1000px; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 24px rgba(59,91,219,.12); }
+  .title-bar { background: var(--blue); padding: 14px 16px; text-align: center; }
   .title-bar h1 { font-family: 'Rajdhani', sans-serif; font-size: clamp(18px,5vw,28px); font-weight: 700; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; line-height: 1.2; }
-  .title-bar h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(14px,4vw,22px); font-weight: 600; color: #FFF; letter-spacing: 3px; text-transform: uppercase; }
-
+  .title-bar h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(14px,4vw,22px); font-weight: 600; color: #fff; letter-spacing: 3px; text-transform: uppercase; }
   .editable { cursor: pointer; border-bottom: 2px dashed transparent; transition: border-color .2s; outline: none; display: inline-block; min-width: 40px; }
   .editable:hover, .editable:focus { border-color: rgba(255,215,0,.6); }
 
-  /* ── MATCH TABS ── */
+  /* TABS */
   .match-tabs { display: flex; gap: 6px; padding: 10px 12px 0; flex-wrap: wrap; }
   .match-tab { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 4px 4px 0 0; border: 2px solid #dde3f5; border-bottom: none; background: #f0f4ff; color: #94a3b8; letter-spacing: .5px; }
-  .match-tab.active { background: var(--red); color: var(--gold); border-color: var(--red); }
+  .match-tab.active { background: var(--blue); color: var(--gold); border-color: var(--blue); }
 
-  /* ── TABLE ── */
+  /* TABLE */
   .scroll-hint { display: none; font-family: 'Rajdhani', sans-serif; font-size: 11px; color: #94a3b8; text-align: center; padding: 6px 0 0; letter-spacing: .5px; }
   @media (max-width: 600px) { .scroll-hint { display: block; } }
-
   .table-wrap { padding: 0 10px 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { width: 100%; border-collapse: collapse; margin-top: 12px; min-width: 600px; }
-
-  .th-main, .th-sub, .th-team {
-    background: var(--red-dark); color: var(--gold);
-    font-family: 'Rajdhani', sans-serif; font-weight: 700; text-align: center;
-    padding: 5px 6px; border: 2px solid var(--border); font-size: 12px; letter-spacing: .5px; text-transform: uppercase;
-  }
+  .th-main, .th-sub, .th-team { background: var(--blue-dark); color: var(--gold); font-family: 'Rajdhani', sans-serif; font-weight: 700; text-align: center; padding: 5px 6px; border: 2px solid var(--border); font-size: 12px; letter-spacing: .5px; text-transform: uppercase; }
   .th-team { vertical-align: middle; }
-
-  .td       { text-align: center; padding: 5px 6px; border: 2px solid var(--border); font-size: 13px; font-weight: 600; color: #374151; }
-  .td-team  { text-align: left; padding: 5px 10px; border: 2px solid var(--border); font-size: 13px; font-weight: 700; color: #1e293b; white-space: nowrap; }
-  .td-poin  { font-weight: 800; color: #2563eb; }
+  .td { text-align: center; padding: 5px 6px; border: 2px solid var(--border); font-size: 13px; font-weight: 600; color: #374151; }
+  .td-team { text-align: left; padding: 5px 10px; border: 2px solid var(--border); font-size: 13px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+  .td-poin { font-weight: 800; color: #2563eb; }
   .td-total { background: #fffbeb; color: #d97706; font-weight: 800; font-size: 14px; }
-  .td-rank  { background: #eff6ff; color: #3b5bdb; font-weight: 800; font-size: 14px; }
-
-  tr.row-odd  td { background: var(--row1); }
+  .td-rank { background: #eff6ff; color: #3b5bdb; font-weight: 800; font-size: 14px; }
+  tr.row-odd td { background: var(--row1); }
   tr.row-even td { background: var(--row2); }
-
   .btn-edit-team { background: none; border: none; cursor: pointer; color: #3b5bdb; font-size: 12px; padding: 2px 5px; margin-left: 4px; opacity: 0.5; transition: opacity .15s; vertical-align: middle; -webkit-tap-highlight-color: transparent; }
   .btn-edit-team:active { opacity: 1; }
 
-  /* ── AWARDS ── */
-  .awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; padding: 0 10px 14px; margin-top: 4px; }
+  /* AWARDS */
+  .awards { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 6px; padding: 0 10px 14px; margin-top: 4px; }
   .award-card { border-radius: 6px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .award-juara1   { background: #3b5bdb; }
-  .award-juara2   { background: #7c3aed; }
-  .award-juara3   { background: #0d9488; }
+  .award-juara1 { background: #3b5bdb; }
+  .award-juara2 { background: #7c3aed; }
+  .award-juara3 { background: #0d9488; }
   .award-mostkill { background: #f0f4ff; border: 2px solid #3b5bdb; }
   .award-label { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px; color: #ffd43b; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; }
-  .award-name  { font-weight: 700; font-size: 13px; color: #fff; flex: 1; text-align: center; }
-  .award-pts   { font-family: 'Rajdhani', sans-serif; font-weight: 800; font-size: 14px; color: #ffd43b; white-space: nowrap; }
+  .award-name { font-weight: 700; font-size: 13px; color: #fff; flex: 1; text-align: center; }
+  .award-pts { font-family: 'Rajdhani', sans-serif; font-weight: 800; font-size: 14px; color: #ffd43b; white-space: nowrap; }
+  .award-mostkill .award-label { color: #3b5bdb; }
+  .award-mostkill .award-name { color: #1e293b; }
+  .award-mostkill .award-pts { color: #3b5bdb; }
 
-  /* ── MODAL ── */
-  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 999; align-items: flex-end; justify-content: center; }
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 999; align-items: flex-end; justify-content: center; }
   @media (min-width: 600px) { .modal-overlay { align-items: center; } }
   .modal-overlay.open { display: flex; }
-
-  .modal { background: #ffffff; border: 2px solid #dde3f5; border-radius: 16px 16px 0 0; padding: 20px 18px 28px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; animation: slideUp .25s ease; box-shadow: 0 -8px 32px rgba(59,91,219,.1); }
-  @media (min-width: 600px) { .modal { border-radius: 12px; padding: 22px; } }
+  .modal { background: #fff; border: 1.5px solid #dde3f5; border-radius: 16px 16px 0 0; padding: 20px 18px 28px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; animation: slideUp .25s ease; box-shadow: 0 -8px 32px rgba(59,91,219,.1); }
+  @media (min-width: 600px) { .modal { border-radius: 12px; padding: 22px; max-width: 520px; } }
   @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
   .modal-handle { width: 36px; height: 4px; background: #e2e8f0; border-radius: 2px; margin: 0 auto 16px; }
   @media (min-width: 600px) { .modal-handle { display: none; } }
-
   .modal h3 { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: #3b5bdb; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 1px; }
-
   .form-group { margin-bottom: 12px; }
   .form-group label { display: block; font-size: 12px; font-weight: 600; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
   .form-group input, .form-group select { width: 100%; padding: 12px 14px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; color: #1e293b; font-family: 'Exo 2', sans-serif; font-size: 15px; font-weight: 600; outline: none; -webkit-appearance: none; transition: border-color .15s; }
   .form-group input:focus, .form-group select:focus { border-color: #3b5bdb; }
-
   .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
-  .btn-ok     { background: #e8fdf2; color: #059669; border: 1px solid #a7f3d0; flex: 1; font-size: 14px; padding: 13px; }
+  .btn-ok { background: #e8fdf2; color: #059669; border: 1px solid #a7f3d0; flex: 1; font-size: 14px; padding: 13px; }
   .btn-cancel { background: #f8fafc; color: #94a3b8; border: 1px solid #e2e8f0; flex: 1; font-size: 14px; padding: 13px; }
 
-  /* ── TOAST ── */
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: #3b5bdb; color: #ffffff; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .5px; padding: 12px 20px; border-radius: 30px; box-shadow: 0 4px 20px rgba(59,91,219,.3); opacity: 0; transition: all .3s cubic-bezier(.34,1.56,.64,1); z-index: 9999; pointer-events: none; white-space: nowrap; max-width: 90vw; text-align: center; }
-  .toast.show  { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .toast.error { background: #e11d48; color: #ffffff; }
+  /* TOAST */
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: #3b5bdb; color: #fff; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .5px; padding: 12px 20px; border-radius: 30px; box-shadow: 0 4px 20px rgba(59,91,219,.3); opacity: 0; transition: all .3s cubic-bezier(.34,1.56,.64,1); z-index: 9999; pointer-events: none; white-space: nowrap; max-width: 90vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #e11d48; }
 
-  .btn-ai     { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border: none; box-shadow: 0 2px 12px rgba(102,126,234,.4); }
-
-  /* ── AI MODAL ── */
-  #modal-ai .modal { max-width: 520px; }
-  .ai-preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; border: 2px solid #dde3f5; margin-bottom: 12px; display: block; }
+  /* AI MODAL */
+  .ai-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 8px; border: 2px solid #dde3f5; margin-bottom: 12px; display: block; }
   .ai-loading { text-align: center; padding: 20px; color: #3b5bdb; font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: 1px; font-size: 14px; }
   .ai-loading .spinner { width: 32px; height: 32px; border: 3px solid #dde3f5; border-top-color: #3b5bdb; border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 10px; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .ai-result-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+  .ai-result-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
   .ai-result-item { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
   .ai-result-item.matched { border-color: #a7f3d0; background: #f0fdf4; }
   .ai-result-item.unmatched { border-color: #fecdd3; background: #fff1f2; }
@@ -179,11 +125,12 @@
   .ai-badge-p { background: #eff6ff; color: #2563eb; }
   .ai-badge-k { background: #fff7ed; color: #ea580c; }
   .ai-badge-pts { background: #f5f3ff; color: #7c3aed; }
-  .ai-match-sel { font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1.5px solid #e2e8f0; background: #fff; color: #1e293b; font-family: 'Exo 2'; font-weight: 600; outline: none; max-width: 120px; }
+  .ai-match-sel { font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1.5px solid #e2e8f0; background: #fff; color: #1e293b; font-family: 'Exo 2'; font-weight: 600; outline: none; }
   .ai-team-sel { font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1.5px solid #e2e8f0; background: #fff; color: #1e293b; font-family: 'Exo 2'; font-weight: 600; outline: none; flex: 1; min-width: 0; }
-  .ai-no-team { color: #e11d48; font-size: 11px; font-weight: 700; }
   .ai-info-bar { font-size: 11px; color: #64748b; margin-bottom: 8px; font-weight: 600; }
   .ai-match-global { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border-radius: 8px; border: 1.5px solid #e2e8f0; font-size: 13px; font-weight: 600; color: #374151; }
+
+  @media (max-width: 400px) { body { padding: 8px; gap: 10px; } .btn { font-size: 11px; padding: 10px 6px; } }
 </style>
 </head>
 <body>
@@ -198,37 +145,37 @@
     </span>
   </div>
   <div class="btn-grid">
-    <button class="btn btn-add" onclick="openAddTeam()">
+    <button class="btn btn-add" id="btn-add-team">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Tambah Tim
     </button>
-    <button class="btn btn-match" onclick="openAddMatch()">
+    <button class="btn btn-match" id="btn-input-match">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Input Match
     </button>
   </div>
-  <button class="btn btn-ai" onclick="triggerAIScan()" style="width:100%;">
+  <button class="btn btn-ai" id="btn-ai-scan">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h2l1 3 2-5 1 2h2"/></svg>
     🤖 Scan Foto Hasil Match (AI)
   </button>
-  <input type="file" id="ai-scan-input" accept="image/*" style="display:none" onchange="handleAIScan(event)">
+  <input type="file" id="ai-scan-input" accept="image/*" style="display:none">
   <div class="btn-grid-3">
-    <button class="btn btn-img" onclick="saveImage()">
+    <button class="btn btn-img" id="btn-save-img">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Simpan PNG
     </button>
-    <button class="btn btn-file" onclick="saveFile()">
+    <button class="btn btn-file" id="btn-save-file">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Simpan File
     </button>
-    <button class="btn btn-upload" onclick="triggerUpload()">
+    <button class="btn btn-upload" id="btn-load-file">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Buka File
     </button>
   </div>
   <div class="btn-grid">
-    <button class="btn btn-clear" onclick="confirmClear()" style="grid-column:span 2;">
+    <button class="btn btn-clear" id="btn-reset" style="grid-column:span 2;">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>Reset Semua Data
     </button>
   </div>
 </div>
 
-<input type="file" id="file-upload-input" accept=".ffkls,.json" onchange="loadFile(event)">
+<input type="file" id="file-upload-input" accept=".ffkls,.json" style="display:none">
 
 <!-- KLASEMEN CARD -->
 <div id="klasemen-wrap">
@@ -237,7 +184,7 @@
     <h2 contenteditable="true" class="editable" id="title2" spellcheck="false">FREE FIRE</h2>
   </div>
   <div class="match-tabs" id="match-tabs"></div>
-  <div class="scroll-hint">← Geser untuk lihat semua kolom →</div>
+  <div class="scroll-hint">&#8592; Geser untuk lihat semua kolom &#8594;</div>
   <div class="table-wrap">
     <table><thead id="table-head"></thead><tbody id="table-body"></tbody></table>
   </div>
@@ -254,8 +201,8 @@
       <input type="text" id="inp-team-name" placeholder="Contoh: MAXX | FOXS" autocomplete="off">
     </div>
     <div class="modal-btns">
-      <button class="btn btn-ok" onclick="addTeam()">Tambah</button>
-      <button class="btn btn-cancel" onclick="closeModal('modal-team')">Batal</button>
+      <button class="btn btn-ok" id="btn-do-add-team">Tambah</button>
+      <button class="btn btn-cancel" data-close="modal-team">Batal</button>
     </div>
   </div>
 </div>
@@ -267,11 +214,11 @@
     <h3>Input Hasil Match</h3>
     <div class="form-group"><label>Match</label><select id="inp-match-sel"></select></div>
     <div class="form-group"><label>Tim</label><select id="inp-match-team"></select></div>
-    <div class="form-group"><label>Placement (P)</label><input type="number" id="inp-p" min="1" max="50" placeholder="1–50" inputmode="numeric"></div>
-    <div class="form-group"><label>Kill (K)</label><input type="number" id="inp-k" min="0" max="99" placeholder="0–99" inputmode="numeric"></div>
+    <div class="form-group"><label>Placement (P)</label><input type="number" id="inp-p" min="1" max="50" placeholder="1-50" inputmode="numeric"></div>
+    <div class="form-group"><label>Kill (K)</label><input type="number" id="inp-k" min="0" max="99" placeholder="0-99" inputmode="numeric"></div>
     <div class="modal-btns">
-      <button class="btn btn-ok" onclick="saveMatchResult()">Simpan</button>
-      <button class="btn btn-cancel" onclick="closeModal('modal-match')">Batal</button>
+      <button class="btn btn-ok" id="btn-do-save-match">Simpan</button>
+      <button class="btn btn-cancel" data-close="modal-match">Batal</button>
     </div>
   </div>
 </div>
@@ -280,14 +227,14 @@
 <div class="modal-overlay" id="modal-rename">
   <div class="modal">
     <div class="modal-handle"></div>
-    <h3>✏️ Ubah Nama Tim</h3>
+    <h3>&#9999; Ubah Nama Tim</h3>
     <div class="form-group">
       <label>Nama Tim Baru</label>
       <input type="text" id="inp-rename" placeholder="Masukkan nama baru..." autocomplete="off">
     </div>
     <div class="modal-btns">
-      <button class="btn btn-ok" onclick="saveRename()">Simpan</button>
-      <button class="btn btn-cancel" onclick="closeModal('modal-rename')">Batal</button>
+      <button class="btn btn-ok" id="btn-do-rename">Simpan</button>
+      <button class="btn btn-cancel" data-close="modal-rename">Batal</button>
     </div>
   </div>
 </div>
@@ -296,17 +243,17 @@
 <div class="modal-overlay" id="modal-ai">
   <div class="modal">
     <div class="modal-handle"></div>
-    <h3>🤖 Scan Foto Hasil Match</h3>
+    <h3>&#129302; Scan Foto Hasil Match</h3>
     <img id="ai-img-preview" class="ai-preview" src="" alt="preview" style="display:none">
     <div id="ai-body">
       <div class="ai-loading">
         <div class="spinner"></div>
-        <div id="ai-loading-text">AI sedang membaca foto...</div>
+        <div>AI sedang membaca foto...</div>
       </div>
     </div>
     <div class="modal-btns" id="ai-modal-btns" style="display:none">
-      <button class="btn btn-ok" onclick="applyAIResults()">✅ Simpan yang Dicentang</button>
-      <button class="btn btn-cancel" onclick="closeModal('modal-ai')">Batal</button>
+      <button class="btn btn-ok" id="btn-apply-ai">&#10003; Simpan yang Dicentang</button>
+      <button class="btn btn-cancel" data-close="modal-ai">Batal</button>
     </div>
   </div>
 </div>
@@ -314,39 +261,47 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* ══════════════════════════════════════════
-   STATE & CONSTANTS
-══════════════════════════════════════════ */
-const PLACEMENT_PTS = {1:12,2:9,3:8,4:7,5:6,6:5,7:4,8:3,9:2,10:1};
-const LS_KEY = 'ff_klasemen_v4';
+var PLACEMENT_PTS = {1:12,2:9,3:8,4:7,5:6,6:5,7:4,8:3,9:2,10:1};
+var LS_KEY = 'ff_klasemen_v4';
+var state  = { matches: 1, teams: [] };
+var _ri    = -1;
+var _aiResults = [];
+var _saveTimer = null;
+var _tt    = null;
 
-let state = { matches: 1, teams: [] };
-
+function pad2(n) { return String(n).padStart(2,'0'); }
 function calcPoin(p, k) { return (PLACEMENT_PTS[Number(p)] || 0) + Number(k); }
 
-/* ══════════════════════════════════════════
-   LOCALSTORAGE: AUTO SAVE
-══════════════════════════════════════════ */
-let _saveTimer = null;
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type === 'error' ? ' error' : '');
+  void t.offsetWidth;
+  t.classList.add('show');
+  clearTimeout(_tt);
+  _tt = setTimeout(function() { t.classList.remove('show'); }, 2800);
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 function autoSave() {
-  const badge = document.getElementById('autosave-badge');
-  const text  = document.getElementById('autosave-text');
+  var badge = document.getElementById('autosave-badge');
+  var text  = document.getElementById('autosave-text');
   badge.className = 'autosave-badge saving';
   text.textContent = 'MENYIMPAN...';
   clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(() => {
+  _saveTimer = setTimeout(function() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
-        version: 4,
-        savedAt: new Date().toISOString(),
+        version: 4, savedAt: new Date().toISOString(),
         title1: document.getElementById('title1').textContent.trim(),
         title2: document.getElementById('title2').textContent.trim(),
         state: JSON.parse(JSON.stringify(state))
       }));
       badge.className = 'autosave-badge saved';
-      const now = new Date();
-      text.textContent = 'TERSIMPAN ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+      var now = new Date();
+      text.textContent = 'TERSIMPAN ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
     } catch(e) {
       badge.className = 'autosave-badge';
       text.textContent = 'GAGAL SIMPAN';
@@ -354,9 +309,9 @@ function autoSave() {
   }, 500);
 }
 
-/* ══════════════════════════════════════════
-   LOCALSTORAGE: AUTO LOAD
-══════════════════════════════════════════ */
 function autoLoad() {
   try {
-    const raw = localSto
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return false;
+    var p = JSON.parse(raw);
+    if (!p.state || !Array.isArray(p.state.teams)) r
